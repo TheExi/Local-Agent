@@ -1,0 +1,116 @@
+Metadata-Version: 2.4
+Name: local-agent
+Version: 0.1.0
+Summary: Local digital twin agent MVP with soul, memory, recall, and Ollama-backed generation.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.115.0
+Requires-Dist: httpx>=0.27.0
+Requires-Dist: langchain-core>=0.3.0
+Requires-Dist: langgraph>=0.2.0
+Requires-Dist: numpy>=2.0.0
+Requires-Dist: pydantic>=2.8.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: python-multipart>=0.0.9
+Requires-Dist: uvicorn[standard]>=0.30.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2.0; extra == "dev"
+Requires-Dist: ruff>=0.6.0; extra == "dev"
+Provides-Extra: openwebui
+Requires-Dist: open-webui>=0.5.0; extra == "openwebui"
+
+# Local Agent MVP
+
+本项目是一个本地运行的数字分身 Agent 第一阶段骨架，包含稳定人格层、长期记忆、召回、Prompt 构建、Ollama LLM 调用和记忆抽取。
+
+## MVP Flow
+
+1. 用户输入来自 CLI、FastAPI，未来可接 Telegram / QQ / OpenWebUI。
+2. Memory Recall 从 SQLite 长期记忆中检索相关语义/情景记忆。
+3. Prompt Builder 组合 `SOUL.md`、召回记忆和当前输入。
+4. LLM Generate 调用 Ollama + Qwen3 生成回复。
+5. Memory Extract 从本轮对话提取值得保存的信息。
+6. Memory Store 写入 SQLite，后续可叠加 Qdrant / Redis。
+
+## Quick Start
+
+```powershell
+uv venv .venv --python 3.12
+.\.venv\Scripts\Activate.ps1
+uv pip install -e .[dev]
+ollama pull qwen3:14b
+ollama pull bge-m3
+python -m local_agent.main chat
+```
+
+启动 API：
+
+```powershell
+uvicorn local_agent.api:app --reload
+```
+
+打开浏览器访问：
+
+```text
+http://127.0.0.1:8000
+```
+
+默认配置可通过环境变量覆盖：
+
+```powershell
+$env:LOCAL_AGENT_LLM_BACKEND = "ollama"
+$env:LOCAL_AGENT_EMBEDDING_BACKEND = "ollama"
+$env:LOCAL_AGENT_MODEL = "qwen3:14b"
+$env:LOCAL_AGENT_EMBEDDING_MODEL = "bge-m3"
+$env:LOCAL_AGENT_DB = ".data/memory.sqlite3"
+$env:OLLAMA_BASE_URL = "http://localhost:11434"
+```
+
+在真实 Qwen 模型接入前，默认使用 `stub` LLM 后端，方便先测试 UI、记忆抽取和接口链路。切换到真实 Ollama：
+
+```powershell
+$env:LOCAL_AGENT_LLM_BACKEND = "ollama"
+$env:LOCAL_AGENT_EMBEDDING_BACKEND = "ollama"
+```
+
+Ollama 模型：
+
+```powershell
+ollama pull qwen3:14b
+ollama pull bge-m3
+```
+
+OpenWebUI 建议作为单独服务接入本项目的 FastAPI。项目里已保留可选依赖组：
+
+```powershell
+uv pip install -e .[openwebui]
+```
+
+它的依赖体积较大，适合在核心 Agent API 和本地模型跑通后再独立安装或用 Docker 部署。
+
+## Project Shape
+
+```text
+SOUL.md
+src/local_agent/
+  api.py
+  main.py
+  agent/
+  extractor/
+  memory/
+  models/
+  prompt/
+  recall/
+  skills/
+  storage/
+  tools/
+tests/
+```
+
+## Later Extensions
+
+- Qdrant: 向量检索与 bge-m3 embedding。
+- Redis: 短期会话缓存。
+- LangGraph: 将当前顺序 pipeline 替换为状态图节点。
+- MCP / Playwright / subprocess: 工具调用层。
+- Markdown Skills: reflection + extraction 后沉淀任务经验。

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.data/
+.bin/
+.tmp/
+.env
+OllamaSetup.exe
+*.pyc
+*.sqlite3
+*.db
+*.log
