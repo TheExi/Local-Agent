@@ -13,6 +13,8 @@ Requires-Dist: pydantic>=2.8.0
 Requires-Dist: python-dotenv>=1.0.0
 Requires-Dist: python-multipart>=0.0.9
 Requires-Dist: uvicorn[standard]>=0.30.0
+Requires-Dist: redis>=5.0.0
+Requires-Dist: qdrant-client>=1.18.0
 Provides-Extra: dev
 Requires-Dist: pytest>=8.2.0; extra == "dev"
 Requires-Dist: ruff>=0.6.0; extra == "dev"
@@ -38,8 +40,8 @@ Requires-Dist: open-webui>=0.5.0; extra == "openwebui"
 uv venv .venv --python 3.12
 .\.venv\Scripts\Activate.ps1
 uv pip install -e .[dev]
-ollama pull qwen3:14b
-ollama pull bge-m3
+.\scripts\start_ollama_local.ps1
+.\scripts\pull_models_local.ps1
 python -m local_agent.main chat
 ```
 
@@ -64,7 +66,10 @@ $env:LOCAL_AGENT_MODEL = "qwen3:14b"
 $env:LOCAL_AGENT_EMBEDDING_MODEL = "bge-m3"
 $env:LOCAL_AGENT_DB = ".data/memory.sqlite3"
 $env:OLLAMA_BASE_URL = "http://localhost:11434"
+$env:OLLAMA_MODELS = ".data/ollama/models"
 ```
+
+也可以复制 `.env.example` 为 `.env`，项目启动时会自动读取。
 
 在真实 Qwen 模型接入前，默认使用 `stub` LLM 后端，方便先测试 UI、记忆抽取和接口链路。切换到真实 Ollama：
 
@@ -76,9 +81,11 @@ $env:LOCAL_AGENT_EMBEDDING_BACKEND = "ollama"
 Ollama 模型：
 
 ```powershell
-ollama pull qwen3:14b
-ollama pull bge-m3
+.\scripts\start_ollama_local.ps1
+.\scripts\pull_models_local.ps1
 ```
+
+默认脚本会把模型保存到当前项目的 `.data/ollama/models`，避免写到用户目录的默认模型路径。如果你使用系统安装版 Ollama，脚本会复用系统的 `ollama.exe`，但模型仍按 `OLLAMA_MODELS` 落在当前项目目录。
 
 OpenWebUI 建议作为单独服务接入本项目的 FastAPI。项目里已保留可选依赖组：
 

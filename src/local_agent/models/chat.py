@@ -20,6 +20,7 @@ class AgentReply(BaseModel):
     reply: str
     recalled_memory_ids: list[int] = Field(default_factory=list)
     stored_memory_ids: list[int] = Field(default_factory=list)
+    session_id: str = "default"
 
 
 class ChatTurn(BaseModel):

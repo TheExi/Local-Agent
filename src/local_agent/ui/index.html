@@ -1,277 +1,1291 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Local Agent</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Agent - AI Assistant</title>
     <style>
-      :root {
-        color-scheme: light;
-        --bg: #f6f7f9;
-        --panel: #ffffff;
-        --ink: #1d2430;
-        --muted: #657083;
-        --line: #d8dee8;
-        --accent: #1b7f6e;
-        --accent-strong: #116456;
-        --user: #e9f4f1;
-        --agent: #ffffff;
-      }
-
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        min-height: 100vh;
-        background: var(--bg);
-        color: var(--ink);
-        font-family:
-          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-          sans-serif;
-      }
-
-      .app {
-        display: grid;
-        grid-template-rows: auto 1fr auto;
-        min-height: 100vh;
-      }
-
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        padding: 16px 22px;
-        border-bottom: 1px solid var(--line);
-        background: var(--panel);
-      }
-
-      h1 {
-        margin: 0;
-        font-size: 18px;
-        font-weight: 680;
-      }
-
-      .status {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--muted);
-        font-size: 13px;
-        white-space: nowrap;
-      }
-
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 999px;
-        background: #37a46f;
-      }
-
-      main {
-        width: min(920px, 100%);
-        margin: 0 auto;
-        padding: 22px;
-        overflow: auto;
-      }
-
-      .messages {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .message {
-        width: min(760px, 100%);
-        padding: 13px 14px;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        line-height: 1.55;
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-      }
-
-      .message.user {
-        align-self: flex-end;
-        background: var(--user);
-      }
-
-      .message.agent {
-        align-self: flex-start;
-        background: var(--agent);
-      }
-
-      .meta {
-        margin-top: 8px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-
-      form {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 10px;
-        width: min(920px, 100%);
-        margin: 0 auto;
-        padding: 14px 22px 20px;
-        border-top: 1px solid var(--line);
-        background: var(--panel);
-      }
-
-      textarea {
-        min-height: 48px;
-        max-height: 180px;
-        resize: vertical;
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 12px;
-        color: var(--ink);
-        font: inherit;
-        line-height: 1.45;
-      }
-
-      textarea:focus {
-        border-color: var(--accent);
-        outline: 3px solid rgba(27, 127, 110, 0.14);
-      }
-
-      button {
-        min-width: 92px;
-        height: 48px;
-        border: 0;
-        border-radius: 8px;
-        background: var(--accent);
-        color: white;
-        font: inherit;
-        font-weight: 650;
-        cursor: pointer;
-      }
-
-      button:hover {
-        background: var(--accent-strong);
-      }
-
-      button:disabled {
-        cursor: wait;
-        opacity: 0.68;
-      }
-
-      @media (max-width: 620px) {
-        header {
-          align-items: flex-start;
-          flex-direction: column;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-
-        main {
-          padding: 14px;
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0d1117;
+            color: #f0f6fc;
+            height: 100vh;
+            display: flex;
         }
-
-        form {
-          grid-template-columns: 1fr;
-          padding: 12px 14px 16px;
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #161b22;
+            border-right: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
         }
-
-        button {
-          width: 100%;
+        
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid #30363d;
         }
-      }
+        
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #238636, #2ea043);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .new-chat-btn:hover {
+            background: linear-gradient(135deg, #2ea043, #3fb950);
+        }
+        
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+        
+        .chat-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 4px;
+            transition: background 0.2s;
+        }
+        
+        .chat-item:hover {
+            background: #21262d;
+        }
+        
+        .chat-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #58a6ff, #a371f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        
+        .chat-info {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .chat-title {
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .chat-date {
+            font-size: 12px;
+            color: #8b949e;
+        }
+        
+        .sidebar-footer {
+            padding: 12px;
+            border-top: 1px solid #30363d;
+        }
+        
+        .nav-btn {
+            width: 100%;
+            padding: 10px 12px;
+            background: transparent;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #f0f6fc;
+            font-size: 13px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background: #21262d;
+            border-color: #8b949e;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        .chat-header {
+            padding: 12px 24px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-title-header {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .header-btn {
+            padding: 6px 12px;
+            background: transparent;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #f0f6fc;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .header-btn:hover {
+            background: #21262d;
+        }
+        
+        .header-btn.active {
+            background: #238636;
+            border-color: #238636;
+        }
+        
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        .welcome-screen {
+            text-align: center;
+            padding-top: 100px;
+        }
+        
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #58a6ff, #a371f7);
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .welcome-screen h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-screen p {
+            color: #8b949e;
+        }
+        
+        /* Messages */
+        .message {
+            display: flex;
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #a371f7, #8957e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        
+        .message.user .avatar {
+            background: linear-gradient(135deg, #238636, #2ea043);
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: #21262d;
+            line-height: 1.5;
+        }
+        
+        .message.user .message-content {
+            background: #238636;
+        }
+        
+        /* Thinking Container */
+        .thinking-container {
+            display: flex;
+            margin-bottom: 24px;
+            gap: 16px;
+        }
+        
+        .thinking-indicator {
+            max-width: 70%;
+            padding: 16px;
+            border-radius: 12px;
+            background: #21262d;
+        }
+        
+        .thinking-stage {
+            font-size: 14px;
+            color: #58a6ff;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .thinking-content-box {
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #161b22;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .thinking-content-text {
+            font-size: 13px;
+            color: #a371f7;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        
+        .thinking-details {
+            font-size: 11px;
+            color: #8b949e;
+        }
+        
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .thinking-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #58a6ff;
+            animation: thinking 1.4s infinite;
+        }
+        
+        .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+        .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes thinking {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        /* Input Area */
+        .input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #30363d;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: #21262d;
+            border-radius: 12px;
+            padding: 8px;
+            border: 1px solid #30363d;
+        }
+        
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #f0f6fc;
+            font-size: 14px;
+            padding: 8px;
+            outline: none;
+        }
+        
+        .send-btn, .stop-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .send-btn {
+            background: #238636;
+            color: white;
+        }
+        
+        .send-btn:hover {
+            background: #2ea043;
+        }
+        
+        .stop-btn {
+            background: #da3633;
+            color: white;
+            display: none;
+        }
+        
+        .stop-btn:hover {
+            background: #f85149;
+        }
+        
+        .stop-btn.visible {
+            display: flex;
+        }
+        
+        .send-btn.hidden {
+            display: none;
+        }
+        
+        /* Models Select */
+        .models-select {
+            padding: 8px 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            color: #f0f6fc;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .models-select:hover {
+            border-color: #8b949e;
+        }
+        
+        /* Debug Panel */
+        .debug-panel {
+            position: fixed;
+            bottom: 0;
+            left: 280px;
+            right: 0;
+            height: 200px;
+            background: #161b22;
+            border-top: 2px solid #58a6ff;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .debug-panel.visible {
+            display: flex;
+        }
+        
+        .debug-header {
+            padding: 8px 16px;
+            background: #21262d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .debug-header h4 {
+            color: #58a6ff;
+        }
+        
+        .debug-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 16px;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+        }
+        
+        .debug-log {
+            margin-bottom: 4px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .debug-time {
+            color: #8b949e;
+        }
+        
+        .debug-stage {
+            color: #58a6ff;
+            min-width: 80px;
+        }
+        
+        .debug-type {
+            color: #a371f7;
+            min-width: 60px;
+        }
+        
+        .debug-message {
+            color: #f0f6fc;
+            flex: 1;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.visible {
+            display: flex;
+        }
+        
+        .modal {
+            background: #161b22;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow: hidden;
+            border: 1px solid #30363d;
+        }
+        
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 18px;
+        }
+        
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #8b949e;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-close:hover {
+            color: #f0f6fc;
+        }
+        
+        .modal-content {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        
+        .skill-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #21262d;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .skill-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .skill-info p {
+            font-size: 12px;
+            color: #8b949e;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #30363d;
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+        
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+        
+        .toggle-switch input:checked + .toggle-slider {
+            background: #238636;
+        }
+        
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        
+        .persona-editor {
+            width: 100%;
+            height: 300px;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            color: #f0f6fc;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 13px;
+            resize: none;
+        }
+        
+        .persona-editor:focus {
+            outline: none;
+            border-color: #58a6ff;
+        }
+        
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 1px solid #30363d;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .modal-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .modal-btn.cancel {
+            background: transparent;
+            border: 1px solid #30363d;
+            color: #f0f6fc;
+        }
+        
+        .modal-btn.primary {
+            background: #238636;
+            border: none;
+            color: white;
+        }
+        
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
     </style>
-  </head>
-  <body>
-    <div class="app">
-      <header>
-        <h1>Local Agent</h1>
-        <div class="status"><span class="dot"></span><span id="status">checking</span></div>
-      </header>
-      <main>
-        <section id="messages" class="messages">
-          <article class="message agent">
-            本地 Agent UI 已启动。现在可以先从这里收集指令，真实 Qwen 接入放到下一步。
-          </article>
-        </section>
-      </main>
-      <form id="chat-form">
-        <textarea id="message" placeholder="输入你的指令..." autocomplete="off"></textarea>
-        <button id="send" type="submit">发送</button>
-      </form>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <button class="new-chat-btn" onclick="createNewChat()">
+                <span>+</span> New Chat
+            </button>
+        </div>
+        
+        <div class="chat-list" id="chat-list">
+            <!-- Chat items will be loaded here -->
+        </div>
+        
+        <div class="sidebar-footer">
+            <button class="nav-btn" onclick="openModal('models-modal')">Models</button>
+            <button class="nav-btn" onclick="openModal('skills-modal')">Manage Skills</button>
+            <button class="nav-btn" onclick="openModal('persona-modal')">Persona (SOUL.md)</button>
+        </div>
     </div>
-
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="chat-header">
+            <span class="chat-title-header" id="chat-title">New Chat</span>
+            <div class="header-actions">
+                <button class="header-btn" id="debug-btn" onclick="toggleDebug()">Debug</button>
+            </div>
+        </div>
+        
+        <div class="chat-container" id="chat-container">
+            <div class="welcome-screen">
+                <div class="welcome-icon">A</div>
+                <h2>Welcome to Local Agent</h2>
+                <p>Start a conversation with your personal AI assistant</p>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="user-input" placeholder="Type your message..." onkeydown="handleKeyDown(event)">
+                <button class="send-btn" id="send-btn" onclick="sendMessage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+                <button class="stop-btn" id="stop-btn" onclick="stopGeneration()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="6" y="6" width="12" height="12"></rect>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Debug Panel -->
+    <div class="debug-panel" id="debug-panel">
+        <div class="debug-header">
+            <h4>Execution Flow Debug</h4>
+            <span style="font-size: 12px; color: #8b949e;">Real-time execution logs</span>
+        </div>
+        <div class="debug-content" id="debug-content"></div>
+    </div>
+    
+    <!-- Models Modal -->
+    <div class="modal-overlay" id="models-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Select Model</h3>
+                <button class="modal-close" onclick="closeModal('models-modal')">&times;</button>
+            </div>
+            <div class="modal-content">
+                <p style="color: #8b949e; margin-bottom: 12px;">Select a model for this conversation:</p>
+                <select id="models-select" class="models-select" style="width: 100%; padding: 12px;">
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeModal('models-modal')">Cancel</button>
+                <button class="modal-btn primary" onclick="saveModel()">Save</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Skills Modal -->
+    <div class="modal-overlay" id="skills-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Manage Skills</h3>
+                <button class="modal-close" onclick="closeModal('skills-modal')">&times;</button>
+            </div>
+            <div class="modal-content" id="skills-list">
+                <!-- Skills will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn primary" onclick="closeModal('skills-modal')">Done</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Persona Modal -->
+    <div class="modal-overlay" id="persona-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Persona (SOUL.md)</h3>
+                <button class="modal-close" onclick="closeModal('persona-modal')">&times;</button>
+            </div>
+            <div class="modal-content">
+                <p style="color: #8b949e; margin-bottom: 12px;">Edit the AI assistant's personality:</p>
+                <textarea class="persona-editor" id="persona-editor" placeholder="Enter persona description..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeModal('persona-modal')">Cancel</button>
+                <button class="modal-btn primary" onclick="savePersona()">Save</button>
+            </div>
+        </div>
+    </div>
+    
     <script>
-      const form = document.querySelector("#chat-form");
-      const input = document.querySelector("#message");
-      const send = document.querySelector("#send");
-      const messages = document.querySelector("#messages");
-      const status = document.querySelector("#status");
-
-      function addMessage(role, text, meta = "") {
-        const node = document.createElement("article");
-        node.className = `message ${role}`;
-        node.textContent = text;
-        if (meta) {
-          const metaNode = document.createElement("div");
-          metaNode.className = "meta";
-          metaNode.textContent = meta;
-          node.appendChild(metaNode);
+        let currentChatId = null;
+        let isStreaming = false;
+        let abortController = null;
+        let debugPanelVisible = false;
+        let currentModel = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChatHistory();
+            loadModels();
+            loadSkills();
+            loadPersona();
+            initInputArea();
+        });
+        
+        function initInputArea() {
+            const inputArea = document.querySelector('.input-area');
+            if (!inputArea) return;
+            
+            // 添加模型状态提示
+            const modelHint = document.createElement('div');
+            modelHint.id = 'model-hint';
+            modelHint.style.cssText = 'font-size:11px;color:#888;margin-top:4px;text-align:center;';
+            inputArea.appendChild(modelHint);
+            
+            function updateModelHint() {
+                const select = document.getElementById('models-select');
+                if (select) {
+                    currentModel = select.value;
+                    if (currentModel && currentModel.includes('9b')) {
+                        modelHint.textContent = 'Warning: 9B model is slow, please wait...';
+                    } else {
+                        modelHint.textContent = '';
+                    }
+                }
+            }
+            
+            const select = document.getElementById('models-select');
+            if (select) {
+                select.addEventListener('change', updateModelHint);
+                updateModelHint();
+            }
+            
+            const input = inputArea.querySelector('input');
+            if (input) {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+                input.addEventListener('input', () => autoResize(input));
+                autoResize(input);
+            }
         }
-        messages.appendChild(node);
-        node.scrollIntoView({ behavior: "smooth", block: "end" });
-      }
-
-      async function checkHealth() {
-        try {
-          const response = await fetch("/health");
-          status.textContent = response.ok ? "api online" : "api unavailable";
-        } catch {
-          status.textContent = "api unavailable";
+        
+        function autoResize(input) {
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 200) + 'px';
         }
-      }
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const text = input.value.trim();
-        if (!text) return;
-
-        addMessage("user", text);
-        input.value = "";
-        send.disabled = true;
-        send.textContent = "处理中";
-
-        try {
-          const response = await fetch("/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: text, session_id: "web" }),
-          });
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.detail || "request failed");
-          }
-          const meta = [
-            data.recalled_memory_ids?.length ? `recall ${data.recalled_memory_ids.join(", ")}` : "",
-            data.stored_memory_ids?.length ? `stored ${data.stored_memory_ids.join(", ")}` : "",
-          ]
-            .filter(Boolean)
-            .join(" · ");
-          addMessage("agent", data.reply, meta);
-        } catch (error) {
-          addMessage("agent", `请求失败：${error.message || error}`);
-        } finally {
-          send.disabled = false;
-          send.textContent = "发送";
-          input.focus();
+        
+        // Chat Functions
+        function createNewChat() {
+            // 生成新的会话ID
+            currentChatId = 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            document.getElementById('chat-title').textContent = 'New Chat';
+            document.getElementById('chat-container').innerHTML = `
+                <div class="welcome-screen">
+                    <div class="welcome-icon">A</div>
+                    <h2>Welcome to Local Agent</h2>
+                    <p>Start a conversation with your personal AI assistant</p>
+                </div>
+            `;
+            // 更新输入框的 session_id
+            const input = document.getElementById('user-input');
+            input.focus();
         }
-      });
-
-      input.addEventListener("keydown", (event) => {
-        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-          form.requestSubmit();
+        
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/chat/history');
+                const history = await response.json();
+                const chatList = document.getElementById('chat-list');
+                chatList.innerHTML = '';
+                
+                const historyArray = Array.isArray(history) ? history : (history.chats || []);
+                historyArray.forEach(chat => {
+                    const item = document.createElement('li');
+                    item.className = 'chat-item';
+                    item.dataset.id = chat.id;
+                    item.onclick = () => loadChat(chat.id);
+                    item.innerHTML = `
+                        <div class="chat-icon">${(chat.title || 'C').charAt(0).toUpperCase()}</div>
+                        <div class="chat-info">
+                            <div class="chat-title">${chat.title || 'New Chat'}</div>
+                            <div class="chat-date">${chat.date || 'Today'}</div>
+                        </div>
+                    `;
+                    chatList.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Failed to load chat history:', error);
+            }
         }
-      });
-
-      checkHealth();
-      input.focus();
+        
+        async function loadChat(chatId) {
+            currentChatId = chatId;
+            // Simplified - just reload history
+            loadChatHistory();
+        }
+        
+        function addMessage(role, content) {
+            const container = document.getElementById('chat-container');
+            
+            // Remove welcome screen if exists
+            const welcome = container.querySelector('.welcome-screen');
+            if (welcome) welcome.remove();
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            messageDiv.innerHTML = `
+                <div class="avatar">${role === 'user' ? 'U' : 'A'}</div>
+                <div class="message-content">${escapeHtml(content)}</div>
+            `;
+            container.appendChild(messageDiv);
+            scrollToBottom();
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function scrollToBottom() {
+            const container = document.getElementById('chat-container');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const message = input.value.trim();
+            
+            if (!message || isStreaming) return;
+            
+            // 如果没有 session_id，生成一个新的
+            if (!currentChatId) {
+                currentChatId = 'chat_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            }
+            
+            input.value = '';
+            isStreaming = true;
+            
+            addMessage('user', message);
+            scrollToBottom();
+            
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'thinking-container';
+            thinkingDiv.id = 'thinking-container-active';
+            thinkingDiv.innerHTML = `
+                <div class="avatar" style="background: linear-gradient(135deg, #a371f7, #8957e5);">A</div>
+                <div class="thinking-indicator">
+                    <div class="thinking-stage">Processing...</div>
+                    <div class="thinking-content-box">
+                        <div class="thinking-content-text" id="thinking-content-text"></div>
+                    </div>
+                    <div class="thinking-details" id="thinking-details">
+                        <div class="thinking-dots">
+                            <span class="thinking-dot"></span>
+                            <span class="thinking-dot"></span>
+                            <span class="thinking-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('chat-container').appendChild(thinkingDiv);
+            
+            const sendBtn = document.getElementById('send-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            sendBtn.style.display = 'none';
+            stopBtn.classList.add('visible');
+            
+            abortController = new AbortController();
+            
+            try {
+                let url = '/chat/stream';
+                if (debugPanelVisible) {
+                    url += '?debug=true';
+                    clearDebugLog();
+                    addDebugLog('system', 'debug_mode', 'Debug mode enabled');
+                    addDebugLog('user', 'input', message);
+                }
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message,
+                        session_id: currentChatId || 'new_chat'
+                    }),
+                    signal: abortController.signal
+                });
+                
+                if (!response.ok) throw new Error('Request failed');
+                
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let assistantMessage = '';
+                let thinkingContent = '';
+                let assistantMessageElement = null;
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n').filter(line => line.trim());
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            try {
+                                const parsed = JSON.parse(data);
+                                
+                                if (parsed.type === 'thinking') {
+                                    const thinkingStage = document.querySelector('.thinking-stage');
+                                    const thinkingText = document.getElementById('thinking-content-text');
+                                    const thinkingDetails = document.getElementById('thinking-details');
+                                    
+                                    const stageNames = {
+                                        'recall': 'Recall',
+                                        'skill_select': 'Match Skills',
+                                        'skill': 'Execute Skills',
+                                        'generate': 'Generate',
+                                        'generate_thinking': 'Thinking',
+                                        'tool': 'Call Tools',
+                                        'persona_check': 'Persona Check',
+                                        'reflect': 'Reflect',
+                                        'memory_store': 'Store Memory'
+                                    };
+                                    
+                                    if (parsed.stage && thinkingStage) {
+                                        thinkingStage.textContent = stageNames[parsed.stage] || parsed.stage;
+                                    }
+                                    
+                                    thinkingContent += parsed.content;
+                                    if (thinkingText) {
+                                        thinkingText.textContent = thinkingContent;
+                                    }
+                                    
+                                    if (thinkingDetails) {
+                                        thinkingDetails.textContent = parsed.content;
+                                    }
+                                    
+                                    if (debugPanelVisible) {
+                                        addDebugLog(parsed.stage || 'thinking', 'thinking', parsed.content, parsed.details);
+                                    }
+                                    
+                                    scrollToBottom();
+                                } else if (parsed.type === 'content') {
+                                    assistantMessage += parsed.content;
+                                    const thinkingContainer = document.getElementById('thinking-container-active');
+                                    if (thinkingContainer) {
+                                        thinkingContainer.remove();
+                                        const container = document.getElementById('chat-container');
+                                        const messageDiv = document.createElement('div');
+                                        messageDiv.className = 'message assistant';
+                                        messageDiv.innerHTML = `
+                                            <div class="avatar">A</div>
+                                            <div class="message-content">${escapeHtml(assistantMessage)}</div>
+                                        `;
+                                        container.appendChild(messageDiv);
+                                        scrollToBottom();
+                                    }
+                                    scrollToBottom();
+                                } else if (parsed.type === 'tool_call') {
+                                    const thinkingText = document.getElementById('thinking-content-text');
+                                    if (thinkingText) {
+                                        thinkingText.textContent += `\n[Tool: ${parsed.name}]`;
+                                    }
+                                } else if (parsed.type === 'done') {
+                                    const thinkingContainer = document.getElementById('thinking-container-active');
+                                    if (thinkingContainer) {
+                                        thinkingContainer.remove();
+                                    }
+                                    isStreaming = false;
+                                    sendBtn.style.display = 'inline-block';
+                                    stopBtn.classList.remove('visible');
+                                    abortController = null;
+                                } else if (parsed.type === 'error') {
+                                    const thinkingContainer = document.getElementById('thinking-container-active');
+                                    if (thinkingContainer) {
+                                        thinkingContainer.remove();
+                                    }
+                                    addMessage('assistant', 'Error: ' + parsed.content);
+                                    isStreaming = false;
+                                    sendBtn.style.display = 'inline-block';
+                                    stopBtn.classList.remove('visible');
+                                    abortController = null;
+                                }
+                            } catch (e) {
+                                console.error('Parse error:', e);
+                            }
+                        }
+                    }
+                }
+                
+                if (debugPanelVisible) {
+                    addDebugLog('system', 'complete', 'Generation complete');
+                }
+                
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    const thinkingContainer = document.getElementById('thinking-container-active');
+                    if (thinkingContainer) {
+                        thinkingContainer.remove();
+                    }
+                    addMessage('assistant', '[Generation stopped by user]');
+                } else {
+                    const thinkingContainer = document.getElementById('thinking-container-active');
+                    if (thinkingContainer) {
+                        thinkingContainer.remove();
+                    }
+                    addMessage('assistant', 'Error: ' + error.message);
+                }
+                isStreaming = false;
+                sendBtn.style.display = 'inline-block';
+                stopBtn.classList.remove('visible');
+                abortController = null;
+            }
+        }
+        
+        function stopGeneration() {
+            if (abortController) {
+                abortController.abort();
+                abortController = null;
+            }
+            isStreaming = false;
+            
+            const sendBtn = document.getElementById('send-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            sendBtn.style.display = 'inline-block';
+            stopBtn.classList.remove('visible');
+            
+            const thinkingContainer = document.getElementById('thinking-container-active');
+            if (thinkingContainer) {
+                thinkingContainer.remove();
+            }
+        }
+        
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // Models Functions
+        async function loadModels() {
+            try {
+                const response = await fetch('/admin/models');
+                const models = await response.json();
+                const select = document.getElementById('models-select');
+                if (!select) return;
+                
+                select.innerHTML = '';
+                models.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.name;
+                    option.textContent = model.name + ' (' + (model.size || '') + ')';
+                    select.appendChild(option);
+                });
+                
+                select.onchange = async () => {
+                    const newModel = select.value;
+                    const statusDiv = document.createElement('div');
+                    statusDiv.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:white;padding:20px;border-radius:10px;z-index:10000;';
+                    statusDiv.textContent = `Switching to ${newModel}...`;
+                    document.body.appendChild(statusDiv);
+                    
+                    try {
+                        if (isStreaming && abortController) {
+                            stopGeneration();
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                        }
+                        
+                        await fetch('/ollama/models/cleanup', { method: 'POST' });
+                        await new Promise(resolve => setTimeout(resolve, 1000));
+                        
+                        const response = await fetch('/admin/models/current?name=' + encodeURIComponent(newModel), {
+                            method: 'POST'
+                        });
+                        
+                        if (response.ok) {
+                            statusDiv.textContent = `Switched to ${newModel}`;
+                            setTimeout(() => statusDiv.remove(), 1500);
+                        } else {
+                            statusDiv.textContent = 'Switch failed';
+                            setTimeout(() => statusDiv.remove(), 2000);
+                        }
+                    } catch (err) {
+                        statusDiv.textContent = 'Error: ' + err.message;
+                        setTimeout(() => statusDiv.remove(), 3000);
+                    }
+                };
+                
+                const inputArea = document.querySelector('.input-area');
+                inputArea.appendChild(select);
+            } catch (error) {
+                console.error('Failed to load models:', error);
+            }
+        }
+        
+        async function saveModel() {
+            const select = document.getElementById('models-select');
+            if (isStreaming && abortController) {
+                stopGeneration();
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            try {
+                await fetch('/ollama/models/cleanup', { method: 'POST' });
+            } catch (e) {}
+            
+            await fetch('/admin/models/current?name=' + encodeURIComponent(select.value), {
+                method: 'POST'
+            });
+            closeModal('models-modal');
+        }
+        
+        // Skills Functions
+        async function loadSkills() {
+            try {
+                const response = await fetch('/skills/list');
+                const skills = await response.json();
+                const container = document.getElementById('skills-list');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                skills.forEach(skill => {
+                    const item = document.createElement('div');
+                    item.className = 'skill-item';
+                    item.innerHTML = `
+                        <div class="skill-info">
+                            <h4>${skill.name}</h4>
+                            <p>${skill.description || 'No description'}</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" ${skill.enabled ? 'checked' : ''} onchange="toggleSkill('${skill.name}', this.checked)">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    `;
+                    container.appendChild(item);
+                });
+            } catch (error) {
+                console.error('Failed to load skills:', error);
+            }
+        }
+        
+        async function toggleSkill(name, enabled) {
+            try {
+                await fetch('/skills/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, enabled })
+                });
+            } catch (error) {
+                console.error('Failed to toggle skill:', error);
+            }
+        }
+        
+        // Persona Functions
+        async function loadPersona() {
+            try {
+                const response = await fetch('/persona');
+                const data = await response.json();
+                const editor = document.getElementById('persona-editor');
+                if (editor) {
+                    editor.value = data.content || '';
+                }
+            } catch (error) {
+                console.error('Failed to load persona:', error);
+            }
+        }
+        
+        async function savePersona() {
+            const editor = document.getElementById('persona-editor');
+            try {
+                await fetch('/persona', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: editor.value })
+                });
+                closeModal('persona-modal');
+            } catch (error) {
+                console.error('Failed to save persona:', error);
+            }
+        }
+        
+        // Modal Functions
+        function openModal(id) {
+            document.getElementById(id).classList.add('visible');
+            if (id === 'skills-modal') loadSkills();
+            if (id === 'persona-modal') loadPersona();
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('visible');
+        }
+        
+        // Debug Functions
+        function toggleDebug() {
+            debugPanelVisible = !debugPanelVisible;
+            const panel = document.getElementById('debug-panel');
+            const btn = document.getElementById('debug-btn');
+            
+            if (debugPanelVisible) {
+                panel.classList.add('visible');
+                btn.classList.add('active');
+            } else {
+                panel.classList.remove('visible');
+                btn.classList.remove('active');
+            }
+        }
+        
+        function clearDebugLog() {
+            document.getElementById('debug-content').innerHTML = '';
+        }
+        
+        function addDebugLog(stage, type, message, details) {
+            const content = document.getElementById('debug-content');
+            const time = new Date().toLocaleTimeString();
+            
+            const log = document.createElement('div');
+            log.className = 'debug-log';
+            log.innerHTML = `
+                <span class="debug-time">${time}</span>
+                <span class="debug-stage">[${stage}]</span>
+                <span class="debug-type">${type}</span>
+                <span class="debug-message">${escapeHtml(message)}</span>
+            `;
+            content.appendChild(log);
+            content.scrollTop = content.scrollHeight;
+        }
     </script>
-  </body>
+</body>
 </html>
